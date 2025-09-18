@@ -1,0 +1,17 @@
+INSERT INTO team(name, status, center_id, created_at, updated_at)
+VALUES('센터장', 'ACTIVE', (SELECT center_id FROM center WHERE name = 'BUILD'), now(), now()),
+      ('애자일개발팀', 'ACTIVE', (SELECT center_id FROM center WHERE name = 'BUILD'), now(), now()),
+      ('마이크로서비스개발팀', 'ACTIVE', (SELECT center_id FROM center WHERE name = 'BUILD'), now(), now()),
+      ('클라우드네이티브개발팀', 'ACTIVE', (SELECT center_id FROM center WHERE name = 'BUILD'), now(), now()),
+      ('클라우드서비스개발팀', 'ACTIVE', (SELECT center_id FROM center WHERE name = 'BUILD'), now(), now()),
+      ('클라우드데브옵스개발팀', 'ACTIVE', (SELECT center_id FROM center WHERE name = 'BUILD'), now(), now()),
+      ('모바일개발팀', 'ACTIVE', (SELECT center_id FROM center WHERE name = 'BUILD'), now(), now()),
+      ('모바일서비스개발팀', 'ACTIVE', (SELECT center_id FROM center WHERE name = 'BUILD'), now(), now()),
+      ('클라우드애플리케이션개발팀', 'ACTIVE', (SELECT center_id FROM center WHERE name = 'BUILD'), now(), now()),
+      ('센터장', 'ACTIVE', (SELECT center_id FROM center WHERE name = 'LAUNCH'), now(), now()),
+      ('AWS Discovery팀', 'ACTIVE', (SELECT center_id FROM center WHERE name = 'LAUNCH'), now(), now()),
+      ('AWS데브옵스팀', 'ACTIVE', (SELECT center_id FROM center WHERE name = 'LAUNCH'), now(), now()),
+      ('AM Scale팀', 'ACTIVE', (SELECT center_id FROM center WHERE name = 'LAUNCH'), now(), now()),
+      ('AWS애플리케이션팀', 'ACTIVE', (SELECT center_id FROM center WHERE name = 'LAUNCH'), now(), now()),
+      ('AWS서비스Scale팀', 'ACTIVE', (SELECT center_id FROM center WHERE name = 'LAUNCH'), now(), now()),
+      ('데브옵스자동화팀', 'ACTIVE', (SELECT center_id FROM center WHERE name = 'LAUNCH'), now(), now());

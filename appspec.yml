@@ -1,0 +1,20 @@
+version: 0.0
+os: linux
+files:
+  - source: ./application-prod-confidential.yml
+    destination: /java
+  - source: ./BuildLaunchReserve-0.0.1-SNAPSHOT.jar
+    destination: /java
+  - source: ./app_stop.sh
+    destination: /java/CodeDeploy/script
+  - source: ./app_start.sh
+    destination: /java/CodeDeploy/script
+hooks:
+  ApplicationStop:
+    - location: /app_stop.sh
+      timeout: 30
+      runas: ubuntu
+  ApplicationStart:
+    - location: /app_start.sh
+      timeout: 30
+      runas: root

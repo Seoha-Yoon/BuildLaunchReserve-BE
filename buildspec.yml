@@ -1,0 +1,72 @@
+version: 0.2
+
+env:
+  variables:
+    TZ: "Asia/Seoul"
+  parameter-store:
+    AWS_ACCESS_KEY: "BLR_aws_access_key"
+    AWS_SECRET_ACCESS_KEY: "BLR_aws_secret_access_key"
+    FLYWAY_PWD: "BLR_flyway_pwd"
+    JWT_SECRET: "BLR_jwt_secret"
+    MYSQL_PWD: "BLR_mysql_pwd"
+    REDIS_PWD: "BLR_redis_pwd"	
+    SLACK_BUILD_SECRETID: "BLR_slack_build_secretId"
+    SLACK_LAUNCH_SECRETID: "BLR_slack_launch_secretId"
+    
+phases:
+  install:
+    runtime-versions:
+      java: corretto11
+    run-as: root
+    commands:
+      - export JAVA_17_HOME="/usr/lib/jvm/java-17-amazon-corretto.x86_64"
+      - export JDK_17_HOME="/usr/lib/jvm/java-17-amazon-corretto.x86_64"
+      - export JRE_17_HOME="/usr/lib/jvm/java-17-amazon-corretto.x86_64"
+      - export JAVA_HOME="$JAVA_17_HOME"
+      - export JRE_HOME="$JRE_17_HOME"
+      - export JDK_HOME="$JDK_17_HOME"
+      - |-
+        export GNUPGHOME="$(mktemp -d)" \
+            && curl -fL -o corretto.key https://yum.corretto.aws/corretto.key \
+            && gpg --batch --import corretto.key \
+            && gpg --batch --export --armor '6DC3636DAE534049C8B94623A122542AB04F24E3' > corretto.key \
+            && rpm --import corretto.key \
+            && rm -r "$GNUPGHOME" corretto.key \
+            && curl -fL -o /etc/yum.repos.d/corretto.repo https://yum.corretto.aws/corretto.repo \
+            && grep -q '^gpgcheck=1' /etc/yum.repos.d/corretto.repo \
+            && yum install -y java-17-amazon-corretto-devel \
+            && (find /usr/lib/jvm/java-17-amazon-corretto.x86_64 -name src.zip -delete || true) \
+            && yum install -y fontconfig
+      - |-
+        for tool_path in "$JAVA_HOME"/bin/*;
+         do tool=`basename "$tool_path"`;
+          if [ $tool != 'java-rmi.cgi' ];
+          then
+           rm -f /usr/bin/$tool /var/lib/alternatives/$tool \
+            && update-alternatives --install /usr/bin/$tool $tool $tool_path 20000;
+          fi;
+        done
+  build:
+    commands:
+      - echo Build started on `date`
+      - cat ./src/main/resources/application-prod-confidential.yml
+      - sed -i -e "s/__MYSQL_PWD__/${MYSQL_PWD}/g" ./src/main/resources/application-prod-confidential.yml
+      - sed -i -e "s/__AWS_ACCESS_KEY__/${AWS_ACCESS_KEY}/g" ./src/main/resources/application-prod-confidential.yml
+      - sed -i -e "s/__AWS_SECRET_ACCESS_KEY__/${AWS_SECRET_ACCESS_KEY}/g" ./src/main/resources/application-prod-confidential.yml
+      - sed -i -e "s/__FLYWAY_PWD__/${FLYWAY_PWD}/g" ./src/main/resources/application-prod-confidential.yml
+      - sed -i -e "s/__JWT_SECRET__/${JWT_SECRET}/g" ./src/main/resources/application-prod-confidential.yml
+      - sed -i -e "s/__REDIS_PWD__/${REDIS_PWD}/g" ./src/main/resources/application-prod-confidential.yml
+      - sed -i -e "s/__SLACK_BUILD_SECRETID__/${SLACK_BUILD_SECRETID}/g" ./src/main/resources/application-prod-confidential.yml
+      - sed -i -e "s/__SLACK_LAUNCH_SECRETID__/${SLACK_LAUNCH_SECRETID}/g" ./src/main/resources/application-prod-confidential.yml
+      - cat ./src/main/resources/application-prod-confidential.yml
+      - chmod +x gradlew
+      - ./gradlew clean build -x test
+      - ls
+artifacts:
+  files:
+    - ./src/main/resources/application-prod-confidential.yml
+    - ./build/libs/BuildLaunchReserve-0.0.1-SNAPSHOT.jar
+    - ./script/app_start.sh
+    - ./script/app_stop.sh
+    - appspec.yml
+  discard-paths: yes

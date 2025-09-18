@@ -1,0 +1,57 @@
+spring:
+  config:
+    activate:
+      on-profile: prod-confidential
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://10.0.1.215:3306/BuildLaunchReserve # TODO - VPC private subnet 세팅에 따른 수정 필요
+    username: root  
+    password: __MYSQL_PWD__
+  flyway:
+    enabled: false
+    cleanDisabled: false
+    locations: classpath:/db/migration/ddl,classpath:/db/migration/init,classpath:/db/migration/env/prod
+    baseline-on-migrate: true
+    user: root 
+    password: __FLYWAY_PWD__
+    url: jdbc:mysql://10.0.1.215:3306/BuildLaunchReserve # TODO - VPC private subnet 세팅에 따른 수정 필요
+
+redis:
+  host: 10.0.1.215 # TODO - VPC private subnet 세팅에 따른 수정 필요
+  port: 6379
+  password: __REDIS_PWD__
+  redisson-address: redis://10.0.1.215:6379 # TODO - VPC private subnet 세팅에 따른 수정 필요
+  lock:
+    prefix:
+      reserve: reserve-thing
+
+auth:
+  jwt:
+    header: Authorization
+    secret: __JWT_SECRET__
+    atkDurationMin: 30 # 분 단위
+    rtkDurationDay: 14 # 일 단위
+  slack:
+    accessUrl: https://slack.com/api/oauth.access
+    userInfoUrl: https://slack.com/api/openid.connect.userInfo
+    redirectUrl: https://app.build-launch-reserve.com/auth/slack
+    build: # TODO 빌드센터 Slack 정보로 수정 필요 -> Lea 담당
+      loginUrl: https://slack.com/oauth/authorize?client_id=6372596670691.6449083843682&scope=email+profile+openid&redirect_uri=https://app.build-launch-reserve.com/auth/slack
+      secretId: __SLACK_BUILD_SECRETID__
+      clientId: "6372596670691.6449083843682"
+    launch: # TODO 론치센터 Slack 정보로 수정 필요 -> Ray 담당
+      loginUrl: https://slack.com/oauth/authorize?client_id=6395187869104.6429769031303&scope=email+profile+openid&team&redirect_uri=https://app.build-launch-reserve.com/auth/slack
+      secretId: __SLACK_LAUNCH_SECRETID__
+      clientId: "6395187869104.6429769031303"
+
+aws:
+  region: ap-northeast-2
+  access-key: __AWS_ACCESS_KEY__
+  secret-access-key: __AWS_SECRET_ACCESS_KEY__
+  sns:
+    topic:
+      reserve-complete-arn: arn:aws:sns:ap-northeast-2:086335122014:BuildLaunchReserve-reserve-complete # TODO - 예약 완료 알림 topic
+      reserve-cancel-arn: arn:aws:sns:ap-northeast-2:086335122014:BuildLaunchReserve-reserve-cancel # TODO - 예약 취소 완료 알림 topic
+
+cors:
+  allowedOrigin: "https://app.build-launch-reserve.com" # TODO - 도메인 확정에 따른 수정 필요

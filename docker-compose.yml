@@ -1,0 +1,26 @@
+version: "3.1"
+
+services:
+  redis:
+    image: redis
+    container_name: redis
+    ports:
+      - 6379:6379
+    volumes:
+      - ./redis.conf:/usr/local/etc/redis/redis.conf
+    command: redis-server /usr/local/etc/redis/redis.conf
+
+  mysql:
+    container_name: mysql3306
+    image: library/mysql:8.0.23
+    environment:
+      MYSQL_DATABASE: BuildLaunchReserve
+      MYSQL_ROOT_PASSWORD: buildlaunchreserve0703@
+      MYSQL_ROOT_HOST: '%'
+      TZ: Asia/Seoul
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    restart: always

@@ -1,0 +1,25 @@
+package com.buildlaunchservice.BuildLaunchReserve.config;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.flyway.FlywayMigrationStrategy;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@RequiredArgsConstructor
+public class FlywayConfig {
+
+    @Value(value = "${spring.profiles.active}")
+    private String profile;
+
+    @Bean
+    public FlywayMigrationStrategy cleanMigrationStrategy() {
+        return flyway -> {
+            if (profile.equals("dev")) {
+                flyway.clean();
+                flyway.migrate();
+            }
+        };
+    }
+}

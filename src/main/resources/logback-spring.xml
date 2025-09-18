@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/base.xml"/>
+
+    <springProperty name="AWS_ACCESS_KEY" source="aws.access-key"/>
+    <springProperty name="AWS_SECRET_KEY" source="aws.secret-access-key"/>
+
+<!--        <appender name="dailyRollingFileAppender"-->
+<!--                  class="ch.qos.logback.core.rolling.RollingFileAppender">-->
+<!--            <prudent>true</prudent>-->
+<!--            <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">-->
+<!--                <fileNamePattern>./logs/application.%d{yyyy-MM-dd}.log</fileNamePattern>-->
+<!--                <maxHistory>7</maxHistory>-->
+<!--            </rollingPolicy>-->
+<!--            <filter class="ch.qos.logback.classic.filter.ThresholdFilter">-->
+<!--                <level>INFO</level>-->
+<!--            </filter>-->
+<!--            <encoder>-->
+<!--                <charset>UTF-8</charset>-->
+<!--                <pattern>%d{HH:mm:ss.SSS} [%thread] [%5level] %logger{35}[%method:%line] %m%n</pattern>-->
+<!--            </encoder>-->
+<!--        </appender>-->
+
+
+    <springProfile name="prod">
+        <logger name="com.example" level="WARN"/>
+        <appender name="cloudWatchAppender" class="ca.pjer.logback.AwsLogsAppender">
+            <layout>
+                <pattern>[%thread] [%date] [%level] [%file:%line] - %msg%n</pattern>
+            </layout>
+            <logGroupName>ec2/was/Build-Launch-Reserve</logGroupName>
+            <logStreamUuidPrefix>build-launch-reserve-</logStreamUuidPrefix>
+            <logRegion>ap-northeast-2</logRegion>
+            <maxBatchLogEvents>50</maxBatchLogEvents>
+            <maxFlushTimeMillis>30000</maxFlushTimeMillis>
+            <maxBlockTimeMillis>5000</maxBlockTimeMillis>
+            <retentionTimeDays>0</retentionTimeDays>
+            <accessKeyId>${AWS_ACCESS_KEY}</accessKeyId>
+            <secretAccessKey>${AWS_SECRET_KEY}</secretAccessKey>
+            <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+                <level>INFO</level>
+            </filter>
+            <encoder>
+                <charset>UTF-8</charset>
+                <pattern>%d{HH:mm:ss.SSS} [%thread] [%5level] %logger{35}[%method:%line] %m%n</pattern>
+            </encoder>
+        </appender>
+    </springProfile>
+
+    <root level="INFO">
+        <!--        <appender-ref ref="dailyRollingFileAppender"/>-->
+        <appender-ref ref="cloudWatchAppender"/>
+    </root>
+</configuration>

@@ -1,0 +1,3 @@
+-- insert into vacancy_alarm (day_of_week, status, vacancy_end_time, vacancy_start_time, member_id,
+--                            thing_id, created_at, updated_at, vacancy_alarm_group_id)
+-- values ();

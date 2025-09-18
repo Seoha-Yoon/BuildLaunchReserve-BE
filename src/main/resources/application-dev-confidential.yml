@@ -1,0 +1,67 @@
+spring:
+  config:
+    activate:
+      on-profile: dev-confidential
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/BuildLaunchReserve
+    username: root
+    password: __MYSQL_PWD__
+  flyway:
+    enabled: true
+    cleanDisabled: false
+    locations: classpath:/db/migration/ddl,classpath:/db/migration/init,classpath:/db/migration/env/dev
+    baseline-on-migrate: true
+    user: root
+    password: __FLYWAY_PWD__
+    url: jdbc:mysql://localhost:3306/BuildLaunchReserve
+redis:
+  host: localhost
+  port: 6379
+  password: __REDIS_PWD__
+  redisson-address: redis://localhost:6379
+  lock:
+    prefix:
+      reserve: reserve-thing
+
+auth:
+  jwt:
+    header: Authorization
+    secret: __JWT_SECRET__
+    atkDurationMin: 180 # 개발 및 테스트 용으로 180분 설정
+    rtkDurationDay: 1 # 개발 및 테스트 용으로 1일로 설정
+  slack:
+    accessUrl: https://slack.com/api/oauth.access
+    userInfoUrl: https://slack.com/api/openid.connect.userInfo
+    redirectUrl: https://localhost:3000/auth/slack
+    build:
+      loginUrl: https://slack.com/oauth/authorize?client_id=6372596670691.6449083843682&scope=email,profile,openid&redirect_uri=https://localhost:3000/auth/slack
+      secretId: __SLACK_BUILD_SECRETID__
+      clientId: "6372596670691.6449083843682"
+    launch:
+      loginUrl: https://slack.com/oauth/authorize?client_id=6395187869104.6429769031303&scope=email+profile+openid&team&redirect_uri=https://localhost:3000/auth/slack
+      secretId: __SLACK_LAUNCH_SECRETID__
+      clientId: "6395187869104.6429769031303"
+
+aws:
+  region: ap-northeast-2
+  access-key: __AWS_ACCESS_KEY__
+  secret-access-key: __AWS_SECRET_ACCESS_KEY__
+  sns:
+    topic:
+      reserve-complete-arn: arn:aws:sns:ap-northeast-2:086335122014:Dev-BuildLaunchReserve-reserve-complete # 예약 완료 알림 topic
+      reserve-cancel-arn: arn:aws:sns:ap-northeast-2:086335122014:Dev-BuildLaunchReserve-reserve-cancel # 예약 취소 완료 알림 topic
+######### 로컬에서 인증서 활성화 후 BE 개발시 #########
+cors:
+  allowedOrigin: "https://localhost:3000"
+
+server:
+  ssl:
+    key-store: classpath:./certs/localhost.p12
+    key-store-type: PKCS12
+    key-store-password: changeit
+######### 로컬에서 인증서 비활성화 후 BE 개발시 #########
+#cors:
+#  allowedOrigin: "localhost"
+#
+
